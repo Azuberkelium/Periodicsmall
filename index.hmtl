@@ -1,0 +1,314 @@
+import React, { useState, useEffect } from 'react';
+import ReactDOM from 'react-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+
+// Data for elements and compounds
+const elementsData = [
+    { atomic_number: 1, symbol: 'H', name: 'Hydrogen', type: 'nonmetal', atomic_mass: 1.008, can_combine: true, description: 'The lightest element, essential for creating water and other compounds.', x: 1, y: 1 },
+    { atomic_number: 2, symbol: 'He', name: 'Helium', type: 'noble_gas', atomic_mass: 4.002, can_combine: false, description: 'A noble gas, very stable and unreactive.', x: 18, y: 1 },
+    { atomic_number: 3, symbol: 'Li', name: 'Lithium', type: 'alkali_metal', atomic_mass: 6.941, can_combine: true, description: 'A soft, silvery-white alkali metal. Highly reactive.', x: 1, y: 2 },
+    { atomic_number: 4, symbol: 'Be', name: 'Beryllium', type: 'alkaline_earth_metal', atomic_mass: 9.012, can_combine: true, description: 'A lightweight, silvery metal. Used in alloys.', x: 2, y: 2 },
+    { atomic_number: 5, symbol: 'B', name: 'Boron', type: 'metalloid', atomic_mass: 10.81, can_combine: true, description: 'A metalloid with diverse applications.', x: 13, y: 2 },
+    { atomic_number: 6, symbol: 'C', name: 'Carbon', type: 'nonmetal', atomic_mass: 12.01, can_combine: true, description: 'The basis of all known life, forms countless compounds.', x: 14, y: 2 },
+    { atomic_number: 7, symbol: 'N', name: 'Nitrogen', type: 'nonmetal', atomic_mass: 14.01, can_combine: true, description: 'A major component of Earth\'s atmosphere, essential for living organisms.', x: 15, y: 2 },
+    { atomic_number: 8, symbol: 'O', name: 'Oxygen', type: 'nonmetal', atomic_mass: 16.00, can_combine: true, description: 'The element we breathe, highly reactive and crucial for many compounds.', x: 16, y: 2 },
+    { atomic_number: 9, symbol: 'F', name: 'Fluorine', type: 'halogen', atomic_mass: 19.00, can_combine: true, description: 'The most reactive element, a highly electronegative halogen.', x: 17, y: 2 },
+    { atomic_number: 10, symbol: 'Ne', name: 'Neon', type: 'noble_gas', atomic_mass: 20.18, can_combine: false, description: 'A noble gas, famous for its use in bright signs.', x: 18, y: 2 },
+    { atomic_number: 11, symbol: 'Na', name: 'Sodium', type: 'alkali_metal', atomic_mass: 22.99, can_combine: true, description: 'A soft, silvery-white alkali metal. Highly reactive.', x: 1, y: 3 },
+    { atomic_number: 12, symbol: 'Mg', name: 'Magnesium', type: 'alkaline_earth_metal', atomic_mass: 24.31, can_combine: true, description: 'A light, reactive metal.', x: 2, y: 3 },
+    { atomic_number: 13, symbol: 'Al', name: 'Aluminum', type: 'post_transition_metal', atomic_mass: 26.98, can_combine: true, description: 'A lightweight, durable metal.', x: 13, y: 3 },
+    { atomic_number: 14, symbol: 'Si', name: 'Silicon', type: 'metalloid', atomic_mass: 28.09, can_combine: true, description: 'A metalloid widely used in electronics.', x: 14, y: 3 },
+    { atomic_number: 15, symbol: 'P', name: 'Phosphorus', type: 'nonmetal', atomic_mass: 30.97, can_combine: true, description: 'A nonmetal essential for life.', x: 15, y: 3 },
+    { atomic_number: 16, symbol: 'S', name: 'Sulfur', type: 'nonmetal', atomic_mass: 32.06, can_combine: true, description: 'A plentiful nonmetal, with a distinctive smell.', x: 16, y: 3 },
+    { atomic_number: 17, symbol: 'Cl', name: 'Chlorine', type: 'halogen', atomic_mass: 35.45, can_combine: true, description: 'A poisonous halogen, often used as a disinfectant.', x: 17, y: 3 },
+    { atomic_number: 18, symbol: 'Ar', name: 'Argon', type: 'noble_gas', atomic_mass: 39.95, can_combine: false, description: 'A noble gas, the third most common gas in the atmosphere.', x: 18, y: 3 },
+];
+
+const compoundRecipes = [
+    { name: 'Water', formula: 'H₂O', elements: [{ symbol: 'H', count: 2 }, { symbol: 'O', count: 1 }], description: 'The universal solvent and a necessity for all known life.' },
+    { name: 'Carbon Dioxide', formula: 'CO₂', elements: [{ symbol: 'C', count: 1 }, { symbol: 'O', count: 2 }], description: 'A gas exhaled by animals and absorbed by plants during photosynthesis.' },
+    { name: 'Table Salt', formula: 'NaCl', elements: [{ symbol: 'Na', count: 1 }, { symbol: 'Cl', count: 1 }], description: 'An ionic compound essential for human health and widely used as a food seasoning.' },
+    { name: 'Methane', formula: 'CH₄', elements: [{ symbol: 'C', count: 1 }, { symbol: 'H', count: 4 }], description: 'A powerful greenhouse gas and the main component of natural gas.' },
+    { name: 'Ammonia', formula: 'NH₃', elements: [{ symbol: 'N', count: 1 }, { symbol: 'H', count: 3 }], description: 'A compound of nitrogen and hydrogen, used in cleaning products and fertilizers.' },
+];
+
+const findCompound = (mixZone) => {
+    const mixedElements = mixZone.reduce((acc, element) => {
+        acc[element.symbol] = (acc[element.symbol] || 0) + 1;
+        return acc;
+    }, {});
+
+    for (const recipe of compoundRecipes) {
+        const recipeElements = recipe.elements.reduce((acc, el) => {
+            acc[el.symbol] = el.count;
+            return acc;
+        }, {});
+
+        const symbolsMatch = Object.keys(mixedElements).every(symbol => recipeElements[symbol] === mixedElements[symbol]);
+        const countsMatch = Object.keys(recipeElements).every(symbol => recipeElements[symbol] === mixedElements[symbol]);
+
+        if (symbolsMatch && countsMatch) {
+            return recipe;
+        }
+    }
+    return null;
+};
+
+// Component for a single element on the periodic table
+const ElementCard = ({ element, onClick, isDraggable, onDragStart, isLitUp }) => (
+    <motion.div
+        className={`
+            relative p-2 m-1 w-16 h-16 flex flex-col justify-center items-center text-center text-xs font-bold rounded-lg
+            transition-all duration-300 transform
+            shadow-md
+            ${isLitUp ? 'bg-indigo-400/80 hover:bg-indigo-400 ring-4 ring-indigo-300 ring-offset-2 ring-offset-gray-900' : 'bg-gray-700 hover:bg-gray-600'}
+            ${isDraggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}
+        `}
+        style={{
+            minWidth: '4rem',
+            minHeight: '4rem',
+            gridColumnStart: element.x,
+            gridRowStart: element.y
+        }}
+        onClick={() => onClick(element)}
+        draggable={isDraggable}
+        onDragStart={(e) => onDragStart(e, element)}
+        whileHover={{ scale: 1.1, zIndex: 10 }}
+        whileTap={{ scale: 0.95 }}
+    >
+        <span className="text-white text-xs absolute top-1 left-2">{element.atomic_number}</span>
+        <span className="text-white text-xl font-extrabold">{element.symbol}</span>
+        <span className="text-white text-xs absolute bottom-1">{element.name}</span>
+    </motion.div>
+);
+
+// Component for the information panel
+const InfoPanel = ({ selectedElement, currentCompound, onReset }) => {
+    return (
+        <div className="bg-gray-800 p-6 rounded-lg shadow-lg text-white flex-1 min-w-[300px] max-w-[400px] h-full flex flex-col">
+            <h2 className="text-3xl font-extrabold mb-4 text-center text-indigo-400">Information</h2>
+            <div className="flex-grow overflow-y-auto">
+                {selectedElement && !currentCompound && (
+                    <motion.div
+                        key={selectedElement.symbol}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <h3 className="text-2xl font-bold mb-2">{selectedElement.name} <span className="text-gray-400">({selectedElement.symbol})</span></h3>
+                        <p className="text-sm">Atomic Number: <span className="font-semibold">{selectedElement.atomic_number}</span></p>
+                        <p className="text-sm">Atomic Mass: <span className="font-semibold">{selectedElement.atomic_mass}</span></p>
+                        <p className="text-sm mb-4">Type: <span className="font-semibold capitalize">{selectedElement.type.replace('_', ' ')}</span></p>
+                        <p className="text-gray-300">{selectedElement.description}</p>
+                    </motion.div>
+                )}
+
+                {currentCompound && (
+                    <motion.div
+                        key={currentCompound.formula}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <h3 className="text-2xl font-bold mb-2">Compound Formed!</h3>
+                        <p className="text-4xl font-extrabold text-indigo-400 mb-2">{currentCompound.formula}</p>
+                        <p className="text-xl font-semibold mb-4">{currentCompound.name}</p>
+                        <p className="text-gray-300">{currentCompound.description}</p>
+                        <motion.button
+                            className="w-full mt-6 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white font-bold rounded-lg shadow-lg transition-all duration-300"
+                            onClick={onReset}
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                        >
+                            Reset
+                        </motion.button>
+                    </motion.div>
+                )}
+
+                {!selectedElement && !currentCompound && (
+                    <div className="text-center text-gray-400 text-lg flex-grow flex items-center justify-center">
+                        <p>Click on an element to see its details, or drag one to the mix zone!</p>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+// Main App component
+const App = () => {
+    const [selectedElement, setSelectedElement] = useState(null);
+    const [mixZoneElements, setMixZoneElements] = useState([]);
+    const [currentCompound, setCurrentCompound] = useState(null);
+
+    const handleElementClick = (element) => {
+        setSelectedElement(element);
+    };
+
+    const handleDragStart = (e, element) => {
+        e.dataTransfer.setData("element", JSON.stringify(element));
+    };
+
+    const handleDragOver = (e) => {
+        e.preventDefault();
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        const element = JSON.parse(e.dataTransfer.getData("element"));
+
+        if (element) {
+            setMixZoneElements((prev) => [...prev, element]);
+        }
+    };
+
+    const handleReset = () => {
+        setSelectedElement(null);
+        setMixZoneElements([]);
+        setCurrentCompound(null);
+    };
+
+    useEffect(() => {
+        if (mixZoneElements.length > 0) {
+            const compound = findCompound(mixZoneElements);
+            if (compound) {
+                setCurrentCompound(compound);
+                setSelectedElement(null);
+            }
+        }
+    }, [mixZoneElements]);
+
+    // Logic to determine which elements should be lit up
+    const getLitUpElements = (currentMix) => {
+        if (currentCompound) return [];
+
+        const mixSymbols = currentMix.map(el => el.symbol);
+        const nextPossibleSymbols = new Set();
+
+        for (const recipe of compoundRecipes) {
+            const recipeSymbols = recipe.elements.map(el => el.symbol);
+
+            const allMixSymbolsPresentInRecipe = mixSymbols.every(symbol => recipeSymbols.includes(symbol));
+            if (allMixSymbolsPresentInRecipe) {
+                const isRecipeComplete = mixSymbols.length === recipeSymbols.length;
+                if (!isRecipeComplete) {
+                    recipeSymbols.forEach(symbol => {
+                        const countInMix = mixSymbols.filter(s => s === symbol).length;
+                        const countInRecipe = recipe.elements.find(e => e.symbol === symbol).count;
+                        if (countInMix < countInRecipe) {
+                            nextPossibleSymbols.add(symbol);
+                        }
+                    });
+                } else if (findCompound(currentMix)) {
+                    // All elements match, check counts
+                    const compound = findCompound(currentMix);
+                    if (compound) return []; // Don't light anything up if a compound is formed
+                }
+            }
+        }
+        
+        if (mixSymbols.length === 0) {
+          // If mix is empty, all 'can_combine' elements are lit up
+          return elementsData.filter(el => el.can_combine).map(el => el.symbol);
+        }
+        
+        return Array.from(nextPossibleSymbols);
+    };
+
+    const litUpSymbols = getLitUpElements(mixZoneElements);
+
+    return (
+        <div className="bg-gray-900 min-h-screen text-white font-inter flex flex-col p-4 md:p-8">
+            <h1 className="text-4xl md:text-5xl font-extrabold text-center mb-6 text-indigo-400">TedBi Periodic Table Game</h1>
+            <p className="text-center text-sm md:text-base text-gray-300 mb-8">
+                Drag elements to the "Mix Zone" to create new compounds!
+            </p>
+
+            <div className="flex flex-col md:flex-row gap-8 flex-grow">
+                {/* Main Game Area */}
+                <div className="flex-1 flex flex-col gap-4">
+                    {/* Periodic Table Grid */}
+                    <div className="grid grid-cols-18 grid-rows-3 gap-1 w-full justify-center">
+                        {elementsData.map((element) => (
+                            <ElementCard
+                                key={element.symbol}
+                                element={element}
+                                onClick={handleElementClick}
+                                isDraggable={litUpSymbols.includes(element.symbol)}
+                                onDragStart={handleDragStart}
+                                isLitUp={litUpSymbols.includes(element.symbol)}
+                            />
+                        ))}
+                    </div>
+
+                    {/* Mix Zone */}
+                    <div
+                        className="w-full min-h-[150px] bg-gray-800 border-4 border-dashed border-indigo-500 rounded-xl mt-4 p-4 flex flex-wrap gap-2 items-center justify-center transition-all duration-300"
+                        onDragOver={handleDragOver}
+                        onDrop={handleDrop}
+                    >
+                        <AnimatePresence>
+                            {mixZoneElements.length > 0 ? (
+                                mixZoneElements.map((el, index) => (
+                                    <motion.div
+                                        key={`${el.symbol}-${index}`}
+                                        initial={{ opacity: 0, scale: 0.5 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.5 }}
+                                        transition={{ duration: 0.2 }}
+                                        className="p-3 bg-indigo-500 rounded-full text-white font-bold text-xl shadow-lg"
+                                    >
+                                        {el.symbol}
+                                    </motion.div>
+                                ))
+                            ) : (
+                                <p className="text-gray-400 text-lg">Drag elements here to mix them!</p>
+                            )}
+                        </AnimatePresence>
+                    </div>
+
+                    {/* Reset Button for Mix Zone */}
+                    <motion.button
+                        className="px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-lg shadow-lg transition-all duration-300 mt-4 md:hidden"
+                        onClick={handleReset}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                    >
+                        Reset Mix Zone
+                    </motion.button>
+                </div>
+
+                {/* Information Panel */}
+                <InfoPanel selectedElement={selectedElement} currentCompound={currentCompound} onReset={handleReset} />
+            </div>
+        </div>
+    );
+};
+
+// The root for rendering the app
+document.addEventListener('DOMContentLoaded', () => {
+    // We've replaced the modern createRoot with the classic render method for broader compatibility.
+    ReactDOM.render(
+        <React.StrictMode>
+            <App />
+        </React.StrictMode>,
+        document.getElementById('root')
+    );
+});
+
+// Load Tailwind CSS and the Inter font
+const link1 = document.createElement('link');
+link1.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap';
+link1.rel = 'stylesheet';
+document.head.appendChild(link1);
+
+const script = document.createElement('script');
+script.src = 'https://cdn.tailwindcss.com';
+document.head.appendChild(script);
+
+// Set up the root div for React
+document.body.innerHTML = '<div id="root"></div>';
+
+export default App;
